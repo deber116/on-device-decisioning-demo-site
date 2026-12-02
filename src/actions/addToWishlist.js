@@ -9,6 +9,7 @@ it.
 
 import store from '../store'
 import axios from 'axios'
+import { generate } from 'randomstring'
 import { fetchWishlist } from './fetchWishlist'
 
 /**
@@ -27,9 +28,13 @@ const receiveAddToWishlist = (data) => {
     }
 }
 const checkUserOrGuest = (productId) => {
-    if (localStorage.getItem('guest') || false) {
-        return { id: productId, guestKey: localStorage.getItem('guest') }
+    let guestKey = localStorage.getItem('guest')
+    if (!guestKey) {
+        guestKey = generate(7)
+        localStorage.setItem('guest', guestKey)
     }
+
+    return { id: productId, guestKey }
 }
 
 export const addToWishlist = (productId, target) => {
