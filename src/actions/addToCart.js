@@ -10,6 +10,7 @@ it.
 import store from '../store'
 import axios from 'axios'
 import { fireActionTriggerCustomEvent } from '../utils'
+import { getOrCreateGuestKey } from '../utils/guest'
 
 import { fetchCart } from './fetchCart'
 /**
@@ -29,9 +30,7 @@ const receiveAddToCart = (data) => {
 }
 
 const checkUserOrGuest = (productId) => {
-    if (localStorage.getItem('guest') || false) {
-        return { id: productId, guestKey: localStorage.getItem('guest') }
-    }
+    return { id: productId, guestKey: getOrCreateGuestKey() }
 }
 
 export const addToCart = (productId, target) => {

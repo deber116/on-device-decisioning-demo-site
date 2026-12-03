@@ -49,7 +49,8 @@ const CartReducer = (state = {
         break
     case 'RECEIVE_DELETE_CART':
         return Object.assign({}, state, {
-          loading: false
+          loading: false,
+          data: {}
         })
         break
     default:

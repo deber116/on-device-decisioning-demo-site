@@ -7,23 +7,15 @@ accordance with the terms of the Adobe license agreement accompanying
 it.
 */
 
-import { generate } from 'randomstring'
+import { getOrCreateGuestKey } from '../utils/guest'
 
 export const Auth = store => next => action => {
-
-    let prev = next(action)
-
     let filterUserData = (data) => {
+        const guestKey = getOrCreateGuestKey()
         let newCart = {}
-        Object.keys(data).map((key) => {
-            if (localStorage.getItem('guest') || false) {
-                //guest exists
-                if (data[key].guestKey == localStorage.getItem('guest')) {
-                    newCart[key] = data[key]
-                }
-            } else {
-                //create random key for guest 
-                localStorage.setItem('guest', generate(7))
+        Object.keys(data || {}).map((key) => {
+            if (guestKey && data[key] && data[key].guestKey == guestKey) {
+                newCart[key] = data[key]
             }
         })
         return newCart
@@ -31,14 +23,10 @@ export const Auth = store => next => action => {
 
     switch (action.type) {
     case 'RECEIVE_CART':
-        next({ type: 'RECEIVE_CART', payload: filterUserData(action.payload) })
-        break
+        return next({ type: 'RECEIVE_CART', payload: filterUserData(action.payload) })
     case 'RECEIVE_WL':
-        next({ type: 'RECEIVE_WL', payload: filterUserData(action.payload) })
-        break
+        return next({ type: 'RECEIVE_WL', payload: filterUserData(action.payload) })
     default:
-
+        return next(action)
     }
-
-    return prev
 }

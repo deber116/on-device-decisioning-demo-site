@@ -9,6 +9,7 @@ it.
 
 import store from '../store'
 import axios from 'axios'
+import { getOrCreateGuestKey } from '../utils/guest'
 /**
  * Create fetchAbout Action
  */
@@ -28,7 +29,13 @@ const receiveCart = (data) => {
 export const fetchCart = () => {
     return dispatch => {
         dispatch(requestCart())
-        return axios.get('https://e-commerce-react-redux-demo.firebaseio.com/cart.json')
+        const guestKey = getOrCreateGuestKey()
+        return axios.get('https://e-commerce-react-redux-demo.firebaseio.com/cart.json', {
+            params: {
+                orderBy: '"guestKey"',
+                equalTo: `"${guestKey}"`
+            }
+        })
             .then(response => response)
             .then(json => {
                 dispatch(receiveCart(json.data))

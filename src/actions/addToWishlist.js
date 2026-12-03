@@ -10,6 +10,7 @@ it.
 import store from '../store'
 import axios from 'axios'
 import { fetchWishlist } from './fetchWishlist'
+import { getOrCreateGuestKey } from '../utils/guest'
 
 /**
  * Create fetchAbout Action
@@ -27,9 +28,7 @@ const receiveAddToWishlist = (data) => {
     }
 }
 const checkUserOrGuest = (productId) => {
-    if (localStorage.getItem('guest') || false) {
-        return { id: productId, guestKey: localStorage.getItem('guest') }
-    }
+    return { id: productId, guestKey: getOrCreateGuestKey() }
 }
 
 export const addToWishlist = (productId, target) => {
