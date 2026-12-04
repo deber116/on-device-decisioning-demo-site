@@ -45,7 +45,7 @@ class Checkout extends Component {
    * @param {Event} event - Click event
    */
   handleClick(event) {
-    this.props.dispatch(deleteCart());
+    this.props.dispatch(deleteCart(Object.keys(this.props.cart)));
     this.props.history.push('/confirm');
   }
 
