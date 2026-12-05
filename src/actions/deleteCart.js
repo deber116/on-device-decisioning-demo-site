@@ -23,10 +23,14 @@ const receiveDeleteCart = () => {
   }
 }
 
-export  const deleteCart = (key) => {
+export  const deleteCart = (cartItems = {}) => {
  	return dispatch => {
  		dispatch(requestDeleteCart())
- 		 return axios.delete(`https://e-commerce-react-redux-demo.firebaseio.com/cart/.json`)
+		const deleteRequests = Object.keys(cartItems).map((key) => {
+			return axios.delete(`https://e-commerce-react-redux-demo.firebaseio.com/cart/${key}.json`)
+		 })
+
+		return Promise.all(deleteRequests)
  		.then(response => response)
  		.then(json => {
  			dispatch(receiveDeleteCart())
