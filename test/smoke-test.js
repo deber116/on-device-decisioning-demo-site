@@ -32,6 +32,18 @@ function makeRequest(path = '/') {
   });
 }
 
+function assertRootRelativeAssets(response, path) {
+  if (!response.body.includes('href="/assets/css/base.min.css"')) {
+    throw new Error(`${path} did not reference the base stylesheet from /assets`);
+  }
+  if (!response.body.includes('href="/assets/css/app.css"')) {
+    throw new Error(`${path} did not reference the app stylesheet from /assets`);
+  }
+  if (!response.body.includes('src="/assets/js/app.js"')) {
+    throw new Error(`${path} did not reference the client bundle from /assets`);
+  }
+}
+
 async function runTest() {
   console.log('Starting smoke test...');
   console.log(`Launching server on port ${PORT}...`);
@@ -80,7 +92,29 @@ async function runTest() {
     if (response.statusCode !== 200) {
       throw new Error(`Homepage returned HTTP ${response.statusCode}`);
     }
+    assertRootRelativeAssets(response, '/');
     console.log(`✓ Homepage returned HTTP ${response.statusCode}`);
+
+    // Nested routes must still load static assets from the root /assets mount.
+    const cartResponse = await makeRequest('/cart');
+    if (cartResponse.statusCode !== 200) {
+      throw new Error(`/cart returned HTTP ${cartResponse.statusCode}`);
+    }
+    assertRootRelativeAssets(cartResponse, '/cart');
+    console.log('✓ Nested routes use root-relative static assets');
+
+    const bundleResponse = await makeRequest('/assets/js/app.js');
+    if (bundleResponse.statusCode !== 200) {
+      throw new Error(`/assets/js/app.js returned HTTP ${bundleResponse.statusCode}`);
+    }
+    const bundleContentType = bundleResponse.headers['content-type'];
+    if (!bundleContentType || !bundleContentType.includes('application/javascript')) {
+      throw new Error(`/assets/js/app.js returned wrong content-type: ${bundleContentType}`);
+    }
+    if (bundleResponse.body.trim().startsWith('<')) {
+      throw new Error('/assets/js/app.js returned HTML instead of JavaScript');
+    }
+    console.log('✓ Client bundle returned JavaScript');
 
     // Test products.json endpoint
     const productsResponse = await makeRequest('/products.json');
