@@ -82,6 +82,18 @@ async function runTest() {
     }
     console.log(`✓ Homepage returned HTTP ${response.statusCode}`);
 
+    const cartResponse = await makeRequest('/cart');
+    if (cartResponse.statusCode !== 200) {
+      throw new Error(`/cart returned HTTP ${cartResponse.statusCode}`);
+    }
+    if (!cartResponse.body.includes('src="/assets/js/app.js"')) {
+      throw new Error('/cart did not reference the client bundle with an absolute URL');
+    }
+    if (cartResponse.body.includes('href="assets/css/') || cartResponse.body.includes('src="assets/js/')) {
+      throw new Error('/cart referenced relative app assets that break direct nested-route loads');
+    }
+    console.log('✓ Nested routes reference app assets with absolute URLs');
+
     // Test products.json endpoint
     const productsResponse = await makeRequest('/products.json');
     if (productsResponse.statusCode !== 200) {
