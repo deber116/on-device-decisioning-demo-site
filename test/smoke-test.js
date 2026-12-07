@@ -4,6 +4,7 @@ This is a minimal test to ensure the demo is ready for live presentations.
 */
 
 const http = require('http');
+const fs = require('fs');
 const { spawn } = require('child_process');
 
 const PORT = 3006;
@@ -112,6 +113,12 @@ async function runTest() {
       throw new Error(`/products.json returned invalid JSON: ${parseError.message}`);
     }
     console.log('✓ /products.json returned valid JSON');
+
+    const deleteCartSource = fs.readFileSync('src/actions/deleteCart.js', 'utf8');
+    if (deleteCartSource.includes('/cart/.json')) {
+      throw new Error('deleteCart deletes the shared Firebase cart root');
+    }
+    console.log('✓ Checkout cart cleanup does not delete the shared cart root');
 
     console.log('✓ Smoke test passed!');
 

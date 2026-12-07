@@ -23,12 +23,24 @@ const receiveDeleteCart = () => {
   }
 }
 
-export  const deleteCart = (key) => {
+const getCartKeysForCurrentGuest = (cart) => {
+  const guestKey = localStorage.getItem('guest')
+  if (!guestKey) return []
+
+  return Object.keys(cart || {}).filter((key) => {
+    return cart[key] && cart[key].guestKey === guestKey
+  })
+}
+
+export  const deleteCart = (cart = {}) => {
  	return dispatch => {
  		dispatch(requestDeleteCart())
- 		 return axios.delete(`https://e-commerce-react-redux-demo.firebaseio.com/cart/.json`)
- 		.then(response => response)
- 		.then(json => {
+    const deleteRequests = getCartKeysForCurrentGuest(cart).map((key) => {
+      return axios.delete(`https://e-commerce-react-redux-demo.firebaseio.com/cart/${key}.json`)
+    })
+
+ 		 return Promise.all(deleteRequests)
+ 		.then(() => {
  			dispatch(receiveDeleteCart())
  			dispatch(fetchCart())
  		})
